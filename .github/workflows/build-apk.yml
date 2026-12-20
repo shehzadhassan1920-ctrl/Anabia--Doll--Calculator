@@ -8,13 +8,17 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+      KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+      KS_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASS: ${{ secrets.KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          
 
       - uses: actions/setup-java@v4
         with:
@@ -22,19 +26,44 @@ jobs:
           java-version: 21
 
       - name: Install dependencies
-        run: npm install
-
-      - name: Add Android platform and sync web assets
         run: |
-          npx cap add android
-          npx cap sync android
+          npm install
+          npm install --no-save @capacitor/assets
 
-      - name: Build debug APK
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Generate app icons
+        run: |
+          mkdir -p assets
+          cp icon-only.png icon-foreground.png icon-background.png assets/
+          npx capacitor-assets generate --android
+
+      - name: Sync web assets
+        run: npx cap sync android
+
+      - name: Build release APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Sign APK
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > $HOME/k.jks
+          else
+            keytool -genkeypair -keystore $HOME/k.jks -storepass android -keypass android \
+              -alias anabia -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Anabia"
+            KS_PASS=android; KS_ALIAS=anabia; KEY_PASS=android
+          fi
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          APK=$(find android -name '*release-unsigned.apk' | head -1)
+          $BT/zipalign -p 4 "$APK" aligned.apk
+          $BT/apksigner sign --ks $HOME/k.jks --ks-pass pass:$KS_PASS \
+            --ks-key-alias $KS_ALIAS --key-pass pass:$KEY_PASS \
+            --out Anabia-Calculator.apk aligned.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Anabia-Doll-Magic-Calculator-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: Anabia-Calculator.apk
