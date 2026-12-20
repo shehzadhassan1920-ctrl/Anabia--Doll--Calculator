@@ -70,6 +70,8 @@ body{margin:0;min-height:100vh;overflow-x:hidden;font-family:"Fredoka","Trebuche
 .clr{--edge:#9d0f24;background:linear-gradient(180deg,#ff6b7a,#e01e37)}
 .eq{--edge:#6a2bb5;background:linear-gradient(90deg,#ff2d95,#ffd23f,#2de2e6,#9b5de5,#ff2d95);background-size:300% 100%;animation:twinkle 2.6s ease-in-out var(--d,0s) infinite,flow 4s linear infinite}
 .spark{font:700 .95rem "Fredoka",system-ui,sans-serif;background:var(--pill-bg);color:var(--pill-ink);border:2px solid var(--name-b);border-radius:999px;padding:8px 16px;cursor:pointer}
+.tools{display:flex;gap:10px;align-items:center;justify-content:center}
+.mini{width:46px;height:46px;padding:0;font-size:1.2rem;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 .fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
 .fx span{position:absolute;bottom:18%;font-size:26px;animation:rise 1.7s ease-out forwards}
 .dollg{transform-origin:80px 226px;animation:sway 3.2s ease-in-out infinite}
@@ -167,7 +169,11 @@ body{margin:0;min-height:100vh;overflow-x:hidden;font-family:"Fredoka","Trebuche
     </div>
   </section></div></div>
 
-  <button class="spark" id="spark" type="button" aria-pressed="true">✨ Sparkle: On</button>
+  <div class="tools">
+    <button class="spark" id="spark" type="button" aria-pressed="true">✨ Sparkle: On</button>
+    <button class="spark mini" id="music" type="button" aria-label="Music on or off" aria-pressed="false">🔇</button>
+    <button class="spark mini" id="next" type="button" aria-label="Next song">⏭</button>
+  </div>
 </main>
 <div class="fx" id="fx" aria-hidden="true"></div>
 
@@ -264,8 +270,5 @@ body{margin:0;min-height:100vh;overflow-x:hidden;font-family:"Fredoka","Trebuche
     spark.setAttribute('aria-pressed',String(!calm));spark.textContent=calm?'✨ Sparkle: Off':'✨ Sparkle: On';
   });
   if(reduced){calm=true;spark.setAttribute('aria-pressed','false');spark.textContent='✨ Sparkle: Off'}
-  render();
-})();
-</script>
-</body>
-</html>
+
+  // background music (tracks live in the m
