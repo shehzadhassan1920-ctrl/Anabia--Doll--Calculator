@@ -97,6 +97,7 @@ body{margin:0;min-height:100vh;overflow-x:hidden;font-family:"Fredoka","Trebuche
 .calm *,.calm *::before,.calm *::after{animation:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
 </style>
+<script>window.onerror=function(m,u,l){var b=document.getElementById('say');if(b)b.textContent='Error: '+m+' (line '+l+')';};</script>
 </head>
 <body>
 <div class="stars" id="stars" aria-hidden="true"></div>
@@ -182,6 +183,7 @@ body{margin:0;min-height:100vh;overflow-x:hidden;font-family:"Fredoka","Trebuche
   var $=function(s){return document.querySelector(s)};
   var val=$('#val'),expr=$('#expr'),say=$('#say'),doll=$('#doll'),dollg=$('#dollg'),fx=$('#fx'),spark=$('#spark');
   var cur='0',prev=null,op=null,fresh=false,err=false,calm=false;
+  speak('Hi! Anabia v4 ready 🎀');
   var sym={'+':'+','-':'−','*':'×','/':'÷'};
   var cheers=['Wow, great job! 🌟','You’re so clever! 💖','Yay! Correct! 🎉','Math star! ⭐','Super duper! 🦄','Hooray! 🎀'];
   var hellos=['Hi! I’m Anabia! 🎀','Let’s play with numbers! 🔢','Tap the sparkly keys! ✨','I love counting! 💕'];
@@ -270,6 +272,7 @@ body{margin:0;min-height:100vh;overflow-x:hidden;font-family:"Fredoka","Trebuche
     spark.setAttribute('aria-pressed',String(!calm));spark.textContent=calm?'✨ Sparkle: Off':'✨ Sparkle: On';
   });
   if(reduced){calm=true;spark.setAttribute('aria-pressed','false');spark.textContent='✨ Sparkle: Off'}
+  try{
   // background music (tracks live in the music folder)
   var tracks=['music/track1.mp3','music/track2.mp3','music/track3.mp3','music/track4.mp3','music/track5.mp3'];
   var ti=0,playing=false,wasPlaying=false,mbtn=$('#music'),nbtn=$('#next'),audio=new Audio(tracks[0]);
@@ -278,11 +281,13 @@ body{margin:0;min-height:100vh;overflow-x:hidden;font-family:"Fredoka","Trebuche
   function musicPlay(){
     playing=true;musicUI();
     var p=audio.play();
-    if(p&&p.catch)p.catch(function(){playing=false;musicUI()});
+    if(p&&p.catch)p.catch(function(e){playing=false;musicUI();speak('Music blocked: '+(e&&e.name?e.name:'error'))});
   }
   function musicPause(){audio.pause();playing=false;musicUI()}
   function nextSong(){ti=(ti+1)%tracks.length;audio.src=tracks[ti];speak('Song '+(ti+1)+' 🎶');musicPlay()}
   audio.addEventListener('ended',nextSong);
+  audio.addEventListener('error',function(){playing=false;musicUI();speak('Song '+(ti+1)+' file not found (code '+(audio.error?audio.error.code:'?')+')')});
+  audio.addEventListener('playing',function(){speak('Playing song '+(ti+1)+' 🎶')});
   mbtn.addEventListener('click',function(){playing?musicPause():musicPlay()});
   nbtn.addEventListener('click',nextSong);
   document.addEventListener('visibilitychange',function(){
@@ -296,6 +301,7 @@ body{margin:0;min-height:100vh;overflow-x:hidden;font-family:"Fredoka","Trebuche
   }
   document.addEventListener('pointerdown',firstTap);
   musicUI();
+  }catch(e){speak('Music error: '+e.message)}
   render();
 })();
 </script>
